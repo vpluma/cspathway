@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NORWALK HS // CS PATHWAY // COMMAND CENTRAL | NLMUSD</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;600;700;900&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #050508;
+    --bg2:       #0a0b10;
+    --bg3:       #0f1019;
+    --panel:     #080c12;
+    --border:    #0d2233;
+    --green:     #00ff88;
+    --green2:    #00cc66;
+    --cyan:      #00e5ff;
+    --cyan2:     #0099bb;
+    --red:       #ff2244;
+    --orange:    #ff8800;
+    --gold:      #ffd700;
+    --purple:    #9900ff;
+    --txt:       #b0c4d8;
+    --txt2:      #607080;
+    --txt3:      #2a3a4a;
+    --white:     #e8f0f8;
+    --font-mono: 'Share Tech Mono', monospace;
+    --font-head: 'Orbitron', sans-serif;
+    --font-body: 'Exo 2', sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--txt);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  /* ── SCANLINES ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.15) 2px,
+      rgba(0,0,0,0.15) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+    animation: scanmove 8s linear infinite;
+  }
+  @keyframes scanmove {
+    0%   { background-position: 0 0; }
+    100% { background-position: 0 80px; }
+  }
+  /* ── GRID BG ── */
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--cyan2); border-radius: 3px; }
+  /* ── LAYOUT ── */
+  .wrapper { position: relative; z-index: 1; max-width: 1600px; margin: 0 auto; padding: 0 16px; }
+  /* ── TOP STATUS BAR ── */
+  .statusbar {
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 6px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--txt2);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .statusbar .left { display: flex; gap: 24px; align-items: center; }
+  .statusbar .right { display: flex; gap: 16px; align-items: center; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+  .dot.green { background: var(--green); box-shadow: 0 0 6px var(--green); animation: blink 2s ease-in-out infinite; }
+  .dot.cyan  { background: var(--cyan);  box-shadow: 0 0 6px var(--cyan); }
+  .dot.red   { background: var(--red);   box-shadow: 0 0 6px var(--red); }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+  .status-pill {
+    border: 1px solid currentColor;
+    padding: 1px 8px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .pill-green { color: var(--green); border-color: var(--green); }
+  .pill-cyan  { color: var(--cyan);  border-color: var(--cyan); }
+  /* ── MAIN NAV ── */
+  nav {
+    background: rgba(8,12,18,0.97);
+    border-bottom: 1px solid var(--cyan2);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    position: sticky; top: 32px; z-index: 99;
+    backdrop-filter: blur(8px);
+    overflow-x: auto;
+  }
+  .nav-logo {
+    font-family: var(--font-head);
+    font-size: 11px;
+    font-weight: 900;
+    color: var(--green);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    padding: 12px 20px 12px 0;
+    border-right: 1px solid var(--border);
+    margin-right: 8px;
+    white-space: nowrap;
+  }
+  nav a {
+    color: var(--txt2);
+    text-decoration: none;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 14px 14px;
+    border-bottom: 2px solid transparent;
+    transition: all .2s;
+    white-space: nowrap;
+  }
+  nav a:hover { color: var(--cyan); border-bottom-color: var(--cyan); }
+  /* ── HERO ── */
+  .hero {
+    min-height: unset;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-left {
+    padding: 32px 40px 32px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-right: 1px solid var(--border);
+  }
+  .hero-right {
+    padding: 28px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+  }
+  .hero-tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--green);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .hero-tag::before { content: '>> '; }
+  .hero-title {
+    font-family: var(--font-head);
+    font-size: clamp(28px, 4vw, 52px);
+    font-weight: 900;
+    color: var(--white);
+    text-transform: uppercase;
+    line-height: 1.05;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+  }
+  .hero-title .accent { color: var(--cyan); }
+  .hero-title .accent2 { color: var(--green); }
+  .hero-subtitle {
+    font-family: var(--font-head);
+    font-size: clamp(12px, 1.5vw, 16px);
+    color: var(--orange);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .hero-desc {
+    font-family: var(--font-body);
+    font-size: 14px;
+    color: var(--txt);
+    max-width: 520px;
+    margin-bottom: 18px;
+    line-height: 1.7;
+  }
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .stat-box {
+    border: 1px solid var(--border);
+    padding: 12px;
+    background: var(--panel);
+    text-align: center;
+  }
+  .stat-box .num {
+    font-family: var(--font-head);
+    font-size: 22px;
+    color: var(--green);
+    display: block;
+  }
+  .stat-box .lbl { font-size: 9px; color: var(--txt2); text-transform: uppercase; letter-spacing: 1px; }
+  .btn-group { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn {
+    font-family: var(--font-head);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 10px 24px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: all .2s;
+  }
+  .btn-primary { background: var(--green); color: #000; }
+  .btn-primary:hover { background: var(--cyan); box-shadow: 0 0 20px var(--cyan); }
+  .btn-outline { background: transparent; border: 1px solid var(--cyan); color: var(--cyan); }
+  .btn-outline:hover { background: rgba(0,229,255,.08); box-shadow: 0 0 15px rgba(0,229,255,.3); }
+  /* terminal widget in hero-right */
+  .terminal {
+    background: #000;
+    border: 1px solid var(--green2);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 16px;
+    color: var(--green);
+    position: relative;
+    box-shadow: 0 0 30px rgba(0,255,136,0.1), inset 0 0 30px rgba(0,0,0,.5);
+    overflow: hidden;
+  }
+  .terminal-bar {
+    display: flex; align-items: center; gap: 6px;
+    margin-bottom: 12px; padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .t-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .t-dot.r { background: #ff5f56; }
+  .t-dot.y { background: #ffbd2e; }
+  .t-dot.g { background: #27c93f; }
+  .terminal-title { margin-left: auto; font-size: 10px; color: var(--txt2); }
+  .t-line { padding: 1px 0; }
+  .t-line .cmd  { color: var(--cyan); }
+  .t-line .ok   { color: var(--green); }
+  .t-line .warn { color: var(--orange); }
+  .t-line .err  { color: var(--red); }
+  .t-line .dim  { color: var(--txt2); }
+  .t-cursor { display: inline-block; width: 7px; height: 13px; background: var(--green); animation: blink .8s step-end infinite; vertical-align: text-bottom; }
+  .radar-wrap { margin-top: 20px; display: flex; gap: 16px; }
+  .mini-chart { flex: 1; border: 1px solid var(--border); padding: 10px; background: var(--panel); }
+  .mini-chart-title { font-size: 9px; color: var(--txt2); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .bar-row { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font-size: 10px; color: var(--txt2); }
+  .bar-track { flex: 1; height: 6px; background: var(--bg3); }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, var(--green2), var(--cyan)); }
+  .bar-val { width: 28px; text-align: right; color: var(--cyan); }
+  /* ── SECTION FRAMEWORK ── */
+  section { padding: 60px 0; border-top: 1px solid var(--bg3); scroll-margin-top: 80px; }
+  .sec-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 32px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sec-id {
+    font-family: var(--font-head);
+    font-size: 10px;
+    color: var(--txt3);
+    letter-spacing: 2px;
+    writing-mode: vertical-rl;
+    text-transform: uppercase;
+  }
+  .sec-line { width: 40px; height: 2px; background: var(--green); flex-shrink: 0; }
+  .sec-line.cyan { background: var(--cyan); }
+  .sec-line.orange { background: var(--orange); }
+  .sec-line.red { background: var(--red); }
+  .sec-title {
+    font-family: var(--font-head);
+    font-size: clamp(14px, 2vw, 20px);
+    font-weight: 900;
+    color: var(--white);
+    text-transform: uppercase;
+    letter-spacing: 3px;
+  }
+  .sec-title span { color: var(--green); }
+  .sec-title.c span { color: var(--cyan); }
+  .sec-title.o span { color: var(--orange); }
+  .sec-subtitle { font-size: 11px; color: var(--txt2); margin-top: 4px; text-transform: uppercase; letter-spacing: 2px; }
+  .sec-badge {
+    margin-left: auto;
+    font-size: 10px;
+    color: var(--txt2);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  /* ── PANEL / CARD ── */
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .panel:hover { border-color: var(--cyan2); box-shadow: 0 0 20px rgba(0,229,255,0.06); }
+  .panel::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--green), var(--cyan));
+    opacity: 0;
+    transition: opacity .2s;
+  }
+  .panel:hover::before { opacity: 1; }
+  .panel-head {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(0,0,0,0.2);
+  }
+  .panel-head .icon { font-size: 16px; }
+  .panel-head .ptitle {
+    font-family: var(--font-head);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--white);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+  .panel-head .pbadge {
+    margin-left: auto;
+    font-size: 9px;
+    padding: 2px 6px;
+    border: 1px solid;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .pbadge.ap   { color: var(--red); border-color: var(--red); }
+  .pbadge.adv  { color: var(--orange); border-color: var(--orange); }
+  .pbadge.intro{ color: var(--green); border-color: var(--green); }
+  .pbadge.web  { color: var(--cyan); border-color: var(--cyan); }
+  .panel-body { padding: 16px; }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+  .tag {
+    font-size: 9px;
+    padding: 2px 7px;
+    border: 1px solid var(--border);
+    color: var(--txt2);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+  }
+  .tag.g { border-color: rgba(0,255,136,.3); color: var(--green2); }
+  .tag.c { border-color: rgba(0,229,255,.3); color: var(--cyan); }
+  .tag.o { border-color: rgba(255,136,0,.3); color: var(--orange); }
+  .tag.r { border-color: rgba(255,34,68,.3); color: var(--red); }
+  .tag.p { border-color: rgba(153,0,255,.3); color: var(--purple); }
+  /* ── COURSES GRID ── */
+  .courses-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .course-card { padding: 0; }
+  .course-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .cmeta-item { background: var(--bg3); padding: 8px; }
+  .cmeta-item .clbl { font-size: 9px; color: var(--txt2); text-transform: uppercase; letter-spacing: 1px; }
+  .cmeta-item .cval { font-size: 12px; color: var(--cyan); margin-top: 2px; }
+  .course-skills { margin-top: 12px; }
+  .course-skills-title { font-size: 9px; color: var(--txt2); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  /* ── VPC feat (used in college section) ── */
+  .vpc-feat {
+    border: 1px solid var(--border);
+    padding: 14px;
+    background: var(--panel);
+    position: relative;
+    overflow: hidden;
+  }
+  .vpc-feat::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--cyan), transparent);
+  }
+  .vpc-feat-title { font-family: var(--font-head); font-size: 10px; color: var(--cyan); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  /* vpc-stat used in career outlook */
+  .vpc-stat { background: var(--bg3); border: 1px solid var(--border); padding: 10px; text-align: center; }
+  .vpc-stat .vs-num { font-family: var(--font-head); font-size: 20px; color: var(--green); display: block; }
+  .vpc-stat .vs-lbl { font-size: 9px; color: var(--txt2); text-transform: uppercase; letter-spacing: 1px; }
+  /* ── CAREER PATHS ── */
+  .paths-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+  .path-card { padding: 0; }
+  .path-body { padding: 16px; }
+  .path-desc { font-size: 12px; color: var(--txt); line-height: 1.5; margin-bottom: 12px; }
+  .pay-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .pay-label { font-size: 9px; color: var(--txt2); text-transform: uppercase; width: 60px; flex-shrink: 0; }
+  .pay-track { flex: 1; height: 8px; background: var(--bg3); border: 1px solid var(--border); }
+  .pay-fill { height: 100%; background: linear-gradient(90deg, var(--green2), var(--gold)); }
+  .pay-val { font-size: 11px; color: var(--gold); width: 70px; text-align: right; flex-shrink: 0; }
+  .path-outlook { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 11px; }
+  .outlook-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 6px var(--green); flex-shrink: 0; }
+  .outlook-dot.high { background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .outlook-dot.med  { background: var(--orange); box-shadow: 0 0 6px var(--orange); }
+  /* ── SKILLS MATRIX ── */
+  .skills-columns { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+  .skill-cluster { border: 1px solid var(--border); background: var(--panel); padding: 14px; }
+  .skill-cluster-title { font-family: var(--font-head); font-size: 10px; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .skill-cluster-title.g { color: var(--green); }
+  .skill-cluster-title.c { color: var(--cyan); }
+  .skill-cluster-title.o { color: var(--orange); }
+  .skill-cluster-title.r { color: var(--red); }
+  .skill-cluster-title.p { color: var(--purple); }
+  .skill-item { display: flex; align-items: center; gap: 8px; padding: 3px 0; font-size: 11px; color: var(--txt); }
+  .skill-item::before { content: '▸'; color: var(--green2); font-size: 10px; flex-shrink: 0; }
+  /* ── CERTS ── */
+  .certs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .cert-card { padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+  .cert-logo { font-size: 28px; }
+  .cert-name { font-family: var(--font-head); font-size: 12px; color: var(--white); text-transform: uppercase; letter-spacing: 1px; }
+  .cert-provider { font-size: 10px; color: var(--cyan); text-transform: uppercase; letter-spacing: 2px; }
+  .cert-desc { font-size: 11px; color: var(--txt); line-height: 1.5; }
+  .cert-value { font-size: 11px; color: var(--gold); }
+  /* ── INDUSTRY PARTNERS ── */
+  .partners-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+  .partner-card {
+    border: 1px solid var(--border);
+    background: var(--panel);
+    padding: 20px 16px;
+    text-align: center;
+    transition: all .2s;
+  }
+  .partner-card:hover { border-color: var(--green2); box-shadow: 0 0 15px rgba(0,255,136,0.08); }
+  .partner-icon { font-size: 28px; margin-bottom: 8px; }
+  .partner-name { font-family: var(--font-head); font-size: 10px; color: var(--white); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+  .partner-type { font-size: 10px; color: var(--txt2); }
+  /* ── COLLEGE PREP ── */
+  .prep-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .prep-list { list-style: none; }
+  .prep-list li {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--bg3);
+    display: flex;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--txt);
+  }
+  .prep-list li::before { content: '//'; color: var(--green); flex-shrink: 0; font-weight: 700; }
+  .prep-list li span { color: var(--cyan); font-weight: 600; }
+  /* ── PROJECTS ── */
+  .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .project-card { padding: 0; }
+  .project-body { padding: 14px; }
+  .project-desc { font-size: 11px; color: var(--txt); line-height: 1.5; margin-bottom: 10px; }
+  .project-stack { font-size: 10px; color: var(--cyan2); }
+  .project-meta { display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; background: rgba(0,0,0,.2); border-top: 1px solid var(--border); font-size: 10px; color: var(--txt2); }
+  /* ── CAREER OUTLOOK TABLE ── */
+  .outlook-table-wrap { overflow-x: auto; }
+  .outlook-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .outlook-table th {
+    background: var(--bg3);
+    color: var(--cyan);
+    font-family: var(--font-head);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    text-align: left;
+  }
+  .outlook-table td { padding: 9px 14px; border: 1px solid var(--border); color: var(--txt); background: var(--panel); }
+  .outlook-table tr:hover td { background: rgba(0,229,255,0.03); }
+  .outlook-table td.role { color: var(--white); font-family: var(--font-head); font-size: 11px; }
+  .outlook-table td.pay-ca { color: var(--gold); }
+  .outlook-table td.pay-bay { color: var(--orange); font-weight: 600; }
+  .outlook-table td.demand-high { color: var(--green); }
+  .outlook-table td.demand-med  { color: var(--orange); }
+  .growth-badge { display: inline-block; padding: 2px 7px; font-size: 10px; border: 1px solid; text-transform: uppercase; letter-spacing: 1px; }
+  .gb-high { color: var(--green); border-color: var(--green); }
+  .gb-med  { color: var(--orange); border-color: var(--orange); }
+  /* ── PHILANTHROPY / INTERNSHIPS ── */
+  .two-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .inner-list { list-style: none; }
+  .inner-list li {
+    padding: 8px 0 8px 14px;
+    border-left: 2px solid var(--green);
+    margin-bottom: 6px;
+    font-size: 12px;
+    color: var(--txt);
+    line-height: 1.4;
+  }
+  .inner-list li strong { color: var(--green); }
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    color: var(--txt2);
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  footer .f-logo { font-family: var(--font-head); font-size: 11px; color: var(--green); letter-spacing: 2px; }
+  footer .f-links { display: flex; gap: 20px; }
+  footer .f-links a { color: var(--txt2); text-decoration: none; text-transform: uppercase; letter-spacing: 1px; }
+  footer .f-links a:hover { color: var(--cyan); }
+  /* ── GLITCH TITLE ── */
+  .glitch { position: relative; display: inline-block; }
+  .glitch::before, .glitch::after {
+    content: attr(data-text);
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 100%;
+    font-family: inherit; font-size: inherit; font-weight: inherit;
+    text-transform: inherit; letter-spacing: inherit;
+  }
+  .glitch::before { color: var(--red); clip: rect(0, 900px, 0, 0); animation: glitch1 4s infinite steps(1); left: 2px; }
+  .glitch::after  { color: var(--cyan); clip: rect(0, 900px, 0, 0); animation: glitch2 4s infinite steps(1); left: -2px; }
+  @keyframes glitch1 {
+    0%,94%{ clip: rect(0,900px,0,0); }
+    95%   { clip: rect(12px,900px,26px,0); }
+    96%   { clip: rect(40px,900px,52px,0); }
+    97%   { clip: rect(5px,900px,18px,0); }
+    100%  { clip: rect(0,900px,0,0); }
+  }
+  @keyframes glitch2 {
+    0%,90%{ clip: rect(0,900px,0,0); }
+    91%   { clip: rect(30px,900px,45px,0); }
+    92%   { clip: rect(8px,900px,20px,0); }
+    93%   { clip: rect(55px,900px,68px,0); }
+    100%  { clip: rect(0,900px,0,0); }
+  }
+  /* ── NOC TICKER ── */
+  .ticker-wrap { background: #000; border-top: 1px solid var(--green2); border-bottom: 1px solid var(--green2); padding: 6px 0; overflow: hidden; position: relative; }
+  .ticker-inner { display: flex; white-space: nowrap; animation: ticker 60s linear infinite; }
+  .ticker-inner span { font-family: var(--font-mono); font-size: 11px; color: var(--green); padding: 0 30px; }
+  .ticker-inner span.sep { color: var(--cyan); }
+  @keyframes ticker { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+  /* ── CALLOUT BOX ── */
+  .callout { border-left: 3px solid var(--green); background: rgba(0,255,136,0.04); padding: 14px 18px; margin: 16px 0; font-size: 13px; color: var(--txt); }
+  .callout.cyan { border-left-color: var(--cyan); background: rgba(0,229,255,0.04); }
+  .callout.orange { border-left-color: var(--orange); background: rgba(255,136,0,0.04); }
+  /* responsive */
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero-right { display: none; }
+    .prep-two-col { grid-template-columns: 1fr; }
+    .two-panel { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- STATUS BAR -->
+<div class="statusbar">
+  <div class="left">
+    <span><span class="dot green"></span>SYSTEM ONLINE</span>
+    <span class="status-pill pill-green">ENROLLMENT OPEN</span>
+    <span class="status-pill pill-cyan">AY 2026–2027</span>
+  </div>
+  <div class="right">
+    <span class="dot cyan"></span>
+    <span>NORWALK HIGH SCHOOL // NLMUSD // NORWALK, CA</span>
+    <span id="clock" style="color:var(--cyan)"></span>
+  </div>
+</div>
+
+<!-- NAV — VPC Lab link removed -->
+<nav>
+  <div class="nav-logo">NHS-CS</div>
+  <a href="#courses">Courses</a>
+  <a href="#careers">Careers</a>
+  <a href="#skills">Skills</a>
+  <a href="#certs">Certs</a>
+  <a href="#college">College</a>
+  <a href="#projects">Projects</a>
+  <a href="#internships">Internships</a>
+  <a href="#internships">Philanthropy</a>
+  <a href="#outlook">Outlook</a>
+</nav>
+
+<!-- TICKER — VPC Lab entry removed -->
+<div class="ticker-wrap" aria-hidden="true">
+  <div class="ticker-inner">
+    <span>◈ AP CYBERSECURITY</span><span class="sep">///</span>
+    <span>◈ AP COMPUTER SCIENCE A [JAVA]</span><span class="sep">///</span>
+    <span>◈ AP CS PRINCIPLES</span><span class="sep">///</span>
+    <span>◈ INTRO TO CS: JAVASCRIPT</span><span class="sep">///</span>
+    <span>◈ INTRO TO CS: PYTHON</span><span class="sep">///</span>
+    <span>◈ WEB DESIGN I &amp; II</span><span class="sep">///</span>
+    <span>◈ COMPTIA SEC+ · A+ · NET+</span><span class="sep">///</span>
+    <span>◈ GOOGLE IT CERT · AWS CLOUD</span><span class="sep">///</span>
+    <span>◈ INDUSTRY PARTNERSHIPS ACTIVE</span><span class="sep">///</span>
+    <!-- duplicate for seamless loop -->
+    <span>◈ AP CYBERSECURITY</span><span class="sep">///</span>
+    <span>◈ AP COMPUTER SCIENCE A [JAVA]</span><span class="sep">///</span>
+    <span>◈ AP CS PRINCIPLES</span><span class="sep">///</span>
+    <span>◈ INTRO TO CS: JAVASCRIPT</span><span class="sep">///</span>
+    <span>◈ INTRO TO CS: PYTHON</span><span class="sep">///</span>
+    <span>◈ WEB DESIGN I &amp; II</span><span class="sep">///</span>
+    <span>◈ COMPTIA SEC+ · A+ · NET+</span><span class="sep">///</span>
+    <span>◈ GOOGLE IT CERT · AWS CLOUD</span><span class="sep">///</span>
+    <span>◈ INDUSTRY PARTNERSHIPS ACTIVE</span><span class="sep">///</span>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero" style="border-top:none">
+  <div class="hero-left">
+    <div class="wrapper">
+      <p class="hero-tag">Norwalk High School // Norwalk-La Mirada USD</p>
+      <h1 class="hero-title">
+        <span class="glitch" data-text="COMPUTER">COMPUTER</span><br>
+        <span class="accent">SCIENCE</span><br>
+        <span class="accent2">PATHWAY</span>
+      </h1>
+      <p class="hero-subtitle">// Command Central // Norwalk, CA</p>
+      <p class="hero-desc">
+        An engaging, industry-aligned Computer Science pathway preparing students for careers in cybersecurity, software engineering, data science, networking, and beyond. Hands-on labs, real certifications, college credit, and industry partnerships — from Day 1.
+      </p>
+      <div class="hero-stats">
+        <div class="stat-box"><span class="num">6</span><span class="lbl">Courses</span></div>
+        <div class="stat-box"><span class="num">5+</span><span class="lbl">Certs</span></div>
+        <div class="stat-box"><span class="num">∞</span><span class="lbl">Lab Hours</span></div>
+        <div class="stat-box"><span class="num">$180K+</span><span class="lbl">Bay Area Avg</span></div>
+      </div>
+      <div class="btn-group">
+        <a href="#courses" class="btn btn-primary">Explore Courses</a>
+        <a href="#outlook" class="btn btn-outline">Career Outlook</a>
+      </div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div style="max-width:520px">
+      <div class="terminal">
+        <div class="terminal-bar">
+          <div class="t-dot r"></div><div class="t-dot y"></div><div class="t-dot g"></div>
+          <span class="terminal-title">nhs-cs@virelion-vpc ~ bash</span>
+        </div>
+        <div class="t-line"><span class="cmd">root@nhs-vpc:~$ </span>./show_pathway_status.sh</div>
+        <div class="t-line"><span class="ok">[OK]</span> AP CyberSecurity.................. ACTIVE</div>
+        <div class="t-line"><span class="ok">[OK]</span> AP CS A (Java).................... ACTIVE</div>
+        <div class="t-line"><span class="ok">[OK]</span> AP CS Principles.................. ACTIVE</div>
+        <div class="t-line"><span class="ok">[OK]</span> Intro CS: JavaScript.............. ACTIVE</div>
+        <div class="t-line"><span class="ok">[OK]</span> Intro CS: Python.................. ACTIVE</div>
+        <div class="t-line"><span class="ok">[OK]</span> Web Design I &amp; II................. ACTIVE</div>
+        <div class="t-line"><span class="warn">[!!]</span> Industry Certs: CompTIA A+, Sec+, Net+</div>
+        <div class="t-line"><span class="warn">[!!]</span> Google IT Cert, AWS Cloud Practitioner</div>
+        <div class="t-line"><span class="ok">[OK]</span> Industry Partners................. LINKED</div>
+        <div class="t-line"><span class="ok">[OK]</span> College Prep (UC/CSU/CTE)......... READY</div>
+        <div class="t-line dim">──────────────────────────────────────</div>
+        <div class="t-line"><span class="cmd">root@nhs-vpc:~$ </span>get_career_outlook --region=CA-BAYAREA<span class="t-cursor"></span></div>
+      </div>
+      <div class="radar-wrap">
+        <div class="mini-chart">
+          <div class="mini-chart-title">⬡ Bay Area Demand Index</div>
+          <div class="bar-row">Cyber<div class="bar-track"><div class="bar-fill" style="width:96%"></div></div><div class="bar-val">96%</div></div>
+          <div class="bar-row">AI/ML<div class="bar-track"><div class="bar-fill" style="width:98%"></div></div><div class="bar-val">98%</div></div>
+          <div class="bar-row">Dev<div class="bar-track"><div class="bar-fill" style="width:88%"></div></div><div class="bar-val">88%</div></div>
+          <div class="bar-row">Net<div class="bar-track"><div class="bar-fill" style="width:82%"></div></div><div class="bar-val">82%</div></div>
+          <div class="bar-row">Cloud<div class="bar-track"><div class="bar-fill" style="width:94%"></div></div><div class="bar-val">94%</div></div>
+        </div>
+        <div class="mini-chart">
+          <div class="mini-chart-title">⬡ Pathway Completion</div>
+          <div class="bar-row">AP Courses<div class="bar-track"><div class="bar-fill" style="width:75%"></div></div><div class="bar-val">75%</div></div>
+          <div class="bar-row">Certs Earned<div class="bar-track"><div class="bar-fill" style="width:60%"></div></div><div class="bar-val">60%</div></div>
+          <div class="bar-row">Internships<div class="bar-track"><div class="bar-fill" style="width:40%"></div></div><div class="bar-val">40%</div></div>
+          <div class="bar-row">College Bound<div class="bar-track"><div class="bar-fill" style="width:85%"></div></div><div class="bar-val">85%</div></div>
+          <div class="bar-row">Lab Hrs/Wk<div class="bar-track"><div class="bar-fill" style="width:70%"></div></div><div class="bar-val">10+</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     COURSES
+══════════════════════════════════════════ -->
+<section id="courses">
+<div class="wrapper">
+  <div class="sec-header">
+    <div class="sec-id">MOD-01</div>
+    <div class="sec-line"></div>
+    <div>
+      <div class="sec-title"><span>COURSE</span> CATALOG</div>
+      <div class="sec-subtitle">// 6 Active Courses // AP Capstone · Advanced · Foundation Tracks</div>
+    </div>
+    <div class="sec-badge">AY 2026–27</div>
+  </div>
+  <div class="callout">
+    All courses align with <strong style="color:var(--green)">College Board, CTE, and industry standards</strong>. AP courses provide college credit opportunities. Foundation courses build directly into advanced tracks. Students may complete multiple courses each year along the pathway.
+  </div>
+  <div class="courses-grid">
+    <!-- AP Cybersecurity -->
+    <div class="panel course-card">
+      <div class="panel-head">
+        <span class="icon">🔐</span>
+        <span class="ptitle">AP Cybersecurity</span>
+        <span class="pbadge ap">AP Capstone</span>
+      </div>
+      <div class="panel-body">
+        <p style="font-size:12px;color:var(--txt);line-height:1.5">College Board's newest AP course. Students learn to identify, analyze, and mitigate cybersecurity risks in digital systems. Covers threat landscapes, cryptography, network security, incident response, and digital forensics. Prepares students for the AP Exam and industry certifications.</p>
+        <div class="course-meta">
+          <div class="cmeta-item"><div class="clbl">Grade Level</div><div class="cval">11–12</div></div>
+          <div class="cmeta-item"><div class="clbl">Credit</div><div class="cval">AP / UC-approved</div></div>
+          <div class="cmeta-item"><div class="clbl">Prereq</div><div class="cval">None Required</div></div>
+          <div class="cmeta-item"><div class="clbl">Exam</div><div class="cval">AP May Exam</div></div>
+        </div>
+        <div style="background:rgba(255,136,0,0.08);border:1px solid rgba(255,136,0,0.3);padding:7px 10px;margin-top:8px;font-size:10px;">
+          <span style="color:var(--orange);font-family:var(--font-head);letter-spacing:1px;text-transform:uppercase;">UC/CSU a–g:</span>
+          <span style="color:var(--white);margin-left:6px;">Area <strong style="color:var(--orange)">"D"</strong> — Lab Science credit</span>
+        </div>
+        <div class="course-skills">
+          <div class="course-skills-title">Skills Developed</div>
+          <div class="tag-row">
+            <span class="tag r">Threat Analysis</span><span class="tag r">Cryptography</span><span class="tag r">Network Defense</span>
+            <span class="tag r">Incident Response</span><span class="tag r">Digital Forensics</span><span class="tag r">Policy &amp; Ethics</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- AP CS A -->
+    <div class="panel course-card">
+      <div class="panel-head">
+        <span class="icon">☕</span>
+        <span class="ptitle">AP CS A — Java</span>
+        <span class="pbadge adv">Advanced</span>
+      </div>
+      <div class="panel-body">
+        <p style="font-size:12px;color:var(--txt);line-height:1.5">Deep dive into object-oriented programming using Java. Covers algorithms, data structures, inheritance, polymorphism, recursion, and software design. AP Exam performance can earn college credit at most universities. Industry-standard language used across enterprise and Android development.</p>
+        <div class="course-meta">
+          <div class="cmeta-item"><div class="clbl">Grade Level</div><div class="cval">11–12</div></div>
+          <div class="cmeta-item"><div class="clbl">Credit</div><div class="cval">AP / UC-approved</div></div>
+          <div class="cmeta-item"><div class="clbl">Prereq</div><div class="cval">None Required</div></div>
+          <div class="cmeta-item"><div class="clbl">Exam</div><div class="cval">AP May Exam</div></div>
+        </div>
+        <div style="background:rgba(153,0,255,0.08);border:1px solid rgba(153,0,255,0.3);padding:7px 10px;margin-top:8px;font-size:10px;">
+          <span style="color:var(--purple);font-family:var(--font-head);letter-spacing:1px;text-transform:uppercase;">UC/CSU a–g:</span>
+          <span style="color:var(--white);margin-left:6px;">Area <strong style="color:var(--purple)">"C"</strong> — Mathematics credit</span>
+        </div>
+        <div class="course-skills">
+          <div class="course-skills-title">Skills Developed</div>
+          <div class="tag-row">
+            <span class="tag p">Java OOP</span><span class="tag p">Algorithms</span><span class="tag p">Data Structures</span>
+            <span class="tag p">Recursion</span><span class="tag p">API Usage</span><span class="tag p">Unit Testing</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- AP CS Principles -->
+    <div class="panel course-card">
+      <div class="panel-head">
+        <span class="icon">💡</span>
+        <span class="ptitle">AP CS Principles</span>
+        <span class="pbadge web">Intermediate</span>
+      </div>
+      <div class="panel-body">
+        <p style="font-size:12px;color:var(--txt);line-height:1.5">Broad introduction to computing as a creative and collaborative discipline. Explores programming, the Internet, big data, cybersecurity, and the societal impact of technology. Features a Create Performance Task (portfolio artifact) and the AP Exam. Accessible to students with no prior CS experience.</p>
+        <div class="course-meta">
+          <div class="cmeta-item"><div class="clbl">Grade Level</div><div class="cval">9–12</div></div>
+          <div class="cmeta-item"><div class="clbl">Credit</div><div class="cval">AP / UC-approved</div></div>
+          <div class="cmeta-item"><div class="clbl">Prereq</div><div class="cval">None Required</div></div>
+          <div class="cmeta-item"><div class="clbl">Exam</div><div class="cval">AP May Exam</div></div>
+        </div>
+        <div style="background:rgba(0,229,255,0.06);border:1px solid rgba(0,229,255,0.3);padding:7px 10px;margin-top:8px;font-size:10px;">
+          <span style="color:var(--cyan);font-family:var(--font-head);letter-spacing:1px;text-transform:uppercase;">UC/CSU a–g:</span>
+          <span style="color:var(--white);margin-left:6px;">Area <strong style="color:var(--cyan)">"D"</strong> — Lab Science credit</span>
+        </div>
+        <div class="course-skills">
+          <div class="course-skills-title">Skills Developed</div>
+          <div class="tag-row">
+            <span class="tag c">Abstraction</span><span class="tag c">Data Analysis</span><span class="tag c">Internet &amp; Web</span>
+            <span class="tag c">Cybersecurity Basics</span><span class="tag c">Algorithms</span><span class="tag c">Computational Thinking</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Intro JS -->
+    <div class="panel course-card">
+      <div class="panel-head">
+        <span class="icon">⚡</span>
+        <span class="ptitle">Intro to CS: JavaScript</span>
+        <span class="pbadge intro">Foundation</span>
+      </div>
+      <div class="panel-body">
+        <p style="font-size:12px;color:var(--txt);line-height:1.5">Students learn programming fundamentals using JavaScript — the language of the web. Covers variables, conditionals, loops, functions, DOM manipulation, and event-driven programming. Students build interactive web projects and games. Direct pathway to Web Design and AP courses.</p>
+        <div class="course-meta">
+          <div class="cmeta-item"><div class="clbl">Grade Level</div><div class="cval">9–12</div></div>
+          <div class="cmeta-item"><div class="clbl">Credit</div><div class="cval">UC-approved</div></div>
+          <div class="cmeta-item"><div class="clbl">Prereq</div><div class="cval">None Required</div></div>
+          <div class="cmeta-item"><div class="clbl">Platform</div><div class="cval">CodeHS.com / VS Code</div></div>
+        </div>
+        <div style="background:rgba(0,255,136,0.06);border:1px solid rgba(0,255,136,0.3);padding:7px 10px;margin-top:8px;font-size:10px;">
+          <span style="color:var(--green);font-family:var(--font-head);letter-spacing:1px;text-transform:uppercase;">UC/CSU a–g:</span>
+          <span style="color:var(--white);margin-left:6px;">Area <strong style="color:var(--green)">"D"</strong> — Lab Science credit</span>
+        </div>
+        <div class="course-skills">
+          <div class="course-skills-title">Skills Developed</div>
+          <div class="tag-row">
+            <span class="tag g">JavaScript</span><span class="tag g">DOM API</span><span class="tag g">Debugging</span>
+            <span class="tag g">Functions</span><span class="tag g">Event Handling</span><span class="tag g">Logic Design</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Intro Python -->
+    <div class="panel course-card">
+      <div class="panel-head">
+        <span class="icon">🐍</span>
+        <span class="ptitle">Intro to CS: Python</span>
+        <span class="pbadge intro">Foundation</span>
+      </div>
+      <div class="panel-body">
+        <p style="font-size:12px;color:var(--txt);line-height:1.5">Introduction to programming via Python, the world's most popular language for data science, AI, automation, and scripting. Students build command-line tools, data visualizations, and automation scripts. Directly applicable to cybersecurity scripting and AI/ML entry-level projects.</p>
+        <div class="course-meta">
+          <div class="cmeta-item"><div class="clbl">Grade Level</div><div class="cval">9–12</div></div>
+          <div class="cmeta-item"><div class="clbl">Credit</div><div class="cval">UC-approved</div></div>
+          <div class="cmeta-item"><div class="clbl">Prereq</div><div class="cval">None Required</div></div>
+          <div class="cmeta-item"><div class="clbl">Platform</div><div class="cval">CodeHS.com / VS Code</div></div>
+        </div>
+        <div style="background:rgba(0,255,136,0.06);border:1px solid rgba(0,255,136,0.3);padding:7px 10px;margin-top:8px;font-size:10px;">
+          <span style="color:var(--green);font-family:var(--font-head);letter-spacing:1px;text-transform:uppercase;">UC/CSU a–g:</span>
+          <span style="color:var(--white);margin-left:6px;">Area <strong style="color:var(--green)">"D"</strong> — Lab Science credit</span>
+        </div>
+        <div class="course-skills">
+          <div class="course-skills-title">Skills Developed</div>
+          <div class="tag-row">
+            <span class="tag g">Python 3</span><span class="tag g">Scripting</span><span class="tag g">File I/O</span>
+            <span class="tag g">Data Structures</span><span class="tag g">Libraries (NumPy, Pandas)</span><span class="tag g">Automation</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Web Design -->
+    <div class="panel course-card">
+      <div class="panel-head">
+        <span class="icon">🌐</span>
+        <span class="ptitle">Web Design I &amp; II</span>
+        <span class="pbadge web">Advanced</span>
+      </div>
+      <div class="panel-body">
+        <p style="font-size:12px;color:var(--txt);line-height:1.5">Web Design I covers HTML5, CSS3, accessibility, and responsive design. Web Design II advances to JavaScript frameworks, UI/UX principles, full-stack concepts, and portfolio development. Students build publish-ready websites and digital portfolios for college applications and internships.</p>
+        <div class="course-meta">
+          <div class="cmeta-item"><div class="clbl">Grade Level</div><div class="cval">9–12</div></div>
+          <div class="cmeta-item"><div class="clbl">Credit</div><div class="cval">CTE / Elective</div></div>
+          <div class="cmeta-item"><div class="clbl">Prereq</div><div class="cval">WD I for WD II</div></div>
+          <div class="cmeta-item"><div class="clbl">Tools</div><div class="cval">HTML/CSS/JS/Figma</div></div>
+        </div>
+        <div style="background:rgba(0,229,255,0.06);border:1px solid rgba(0,229,255,0.3);padding:7px 10px;margin-top:8px;font-size:10px;">
+          <span style="color:var(--cyan);font-family:var(--font-head);letter-spacing:1px;text-transform:uppercase;">UC/CSU a–g:</span>
+          <span style="color:var(--white);margin-left:6px;">Area <strong style="color:var(--cyan)">"D"</strong> — Lab Science credit (both WD I &amp; II)</span>
+        </div>
+        <div class="course-skills">
+          <div class="course-skills-title">Skills Developed</div>
+          <div class="tag-row">
+            <span class="tag c">HTML5 / CSS3</span><span class="tag c">Responsive Design</span><span class="tag c">Accessibility</span>
+            <span class="tag c">UI/UX Principles</span><span class="tag c">Figma / Wireframing</span><span class="tag c">Portfolio Dev</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div><!-- /courses-grid -->
+</div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     SKILLS MATRIX
+══════════════════════════════════════════ -->
+<section id="skills">
+<div class="wrapper">
+  <div class="sec-header">
+    <div class="sec-id">MOD-02</div>
+    <div class="sec-line orange"></div>
+    <div>
+      <div class="sec-title o"><span>SKILLS</span> MATRIX</div>
+      <div class="sec-subtitle">// Technical · Analytical · Professional · Collaborative</div>
+    </div>
+  </div>
+  <div class="skills-columns">
+    <div class="skill-cluster">
+      <div class="skill-cluster-title g">⬡ Programming</div>
+      <div class="skill-item">Python 3</div>
+      <div class="skill-item">Java (OOP)</div>
+      <div class="skill-item">JavaScript / ES6+</div>
+      <div class="skill-item">Bash / Shell Scripting</div>
+      <div class="skill-item">HTML5 / CSS3</div>
+      <div class="skill-item">SQL (database queries)</div>
+      <div class="skill-item">PowerShell</div>
+    </div>
+    <div class="skill-cluster">
+      <div class="skill-cluster-title r">⬡ Cybersecurity</div>
+      <div class="skill-item">Network Scanning (Nmap)</div>
+      <div class="skill-item">Vulnerability Assessment</div>
+      <div class="skill-item">Penetration Testing Basics</div>
+      <div class="skill-item">Incident Response</div>
+      <div class="skill-item">Digital Forensics</div>
+      <div class="skill-item">Cryptography</div>
+      <div class="skill-item">SIEM / Log Analysis</div>
+    </div>
+    <div class="skill-cluster">
+      <div class="skill-cluster-title c">⬡ Networking</div>
+      <div class="skill-item">TCP/IP &amp; OSI Model</div>
+      <div class="skill-item">Subnetting / VLSM</div>
+      <div class="skill-item">Routing &amp; Switching</div>
+      <div class="skill-item">Firewall Configuration</div>
+      <div class="skill-item">VPN / Tunneling</div>
+      <div class="skill-item">Wireshark / Packet Analysis</div>
+      <div class="skill-item">DNS, DHCP, HTTP/S</div>
+    </div>
+    <div class="skill-cluster">
+      <div class="skill-cluster-title o">⬡ Cloud &amp; DevOps</div>
+      <div class="skill-item">AWS Core Services</div>
+      <div class="skill-item">Azure Fundamentals</div>
+      <div class="skill-item">Linux Server Admin</div>
+      <div class="skill-item">Docker &amp; Containers</div>
+      <div class="skill-item">Git / GitHub</div>
+      <div class="skill-item">CI/CD Pipelines</div>
+      <div class="skill-item">Infrastructure as Code</div>
+    </div>
+    <div class="skill-cluster">
+      <div class="skill-cluster-title p">⬡ Data &amp; AI</div>
+      <div class="skill-item">Data Analysis (Pandas)</div>
+      <div class="skill-item">Data Visualization</div>
+      <div class="skill-item">Machine Learning Basics</div>
+      <div class="skill-item">Jupyter Notebooks</div>
+      <div class="skill-item">Statistics Fundamentals</div>
+      <div class="skill-item">API Integration</div>
+      <div class="skill-item">Big Data Concepts</div>
+    </div>
+    <div class="skill-cluster">
+      <div class="skill-cluster-title g">⬡ Professional</div>
+      <div class="skill-item">Technical Documentation</div>
+      <div class="skill-item">Project Management</div>
+      <div class="skill-item">Team Collaboration (Agile)</div>
+      <div class="skill-item">Presentation &amp; Communication</div>
+      <div class="skill-item">Problem-Solving &amp; Critical Thinking</div>
+      <div class="skill-item">Ethics &amp; Digital Citizenship</div>
+      <div class="skill-item">Resume &amp; Portfolio Building</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     INDUSTRY CERTIFICATIONS
+══════════════════════════════════════════ -->
+<section id="certs" style="background:rgba(255,34,68,0.02)">
+<div class="wrapper">
+  <div class="sec-header">
+    <div class="sec-id">MOD-03</div>
+    <div class="sec-line red"></div>
+    <div>
+      <div class="sec-title"><span>INDUSTRY</span> CERTIFICATIONS</div>
+      <div class="sec-subtitle">// Earn real credentials while still in high school</div>
+    </div>
+  </div>
+  <div class="callout" style="border-left-color:var(--red)">
+    NHS Computer Science students have the opportunity to earn <strong style="color:var(--red)">industry-recognized certifications</strong> that are valued by employers and accepted by colleges. These credentials can be listed on resumes, used for internship applications, and count toward CTE pathway completion.
+  </div>
+  <div class="certs-grid">
+    <div class="panel cert-card">
+      <div class="cert-logo">🛡️</div>
+      <div class="cert-name">CompTIA Security+</div>
+      <div class="cert-provider">CompTIA</div>
+      <div class="cert-desc">The industry standard entry-level cybersecurity certification. Validates knowledge in threats, cryptography, PKI, network security, identity management, and incident response. DOD-approved. Required for many federal IT and security roles.</div>
+      <div class="cert-value">💰 $15–25K salary boost | Linked to AP CyberSecurity</div>
+      <div class="tag-row"><span class="tag r">Cybersecurity</span><span class="tag r">Industry Standard</span><span class="tag r">DOD Approved</span></div>
+    </div>
+    <div class="panel cert-card">
+      <div class="cert-logo">💻</div>
+      <div class="cert-name">CompTIA A+</div>
+      <div class="cert-provider">CompTIA</div>
+      <div class="cert-desc">Foundational IT certification covering hardware, operating systems, networking, troubleshooting, and security. Validates core technical support skills. Gateway certification for IT careers. Recognized by all major employers as IT entry requirement.</div>
+      <div class="cert-value">💰 Entry-level IT | $45K–$65K CA avg.</div>
+      <div class="tag-row"><span class="tag c">IT Support</span><span class="tag c">Hardware</span><span class="tag c">Foundation</span></div>
+    </div>
+    <div class="panel cert-card">
+      <div class="cert-logo">🌐</div>
+      <div class="cert-name">CompTIA Network+</div>
+      <div class="cert-provider">CompTIA</div>
+      <div class="cert-desc">Validates networking concepts: IP addressing, switching, routing, wireless, and network troubleshooting. Vendor-neutral and widely recognized across enterprise, government, and telecom sectors. Prerequisite pathway toward CCNA and Security+.</div>
+      <div class="cert-value">💰 Network roles | $65K–$95K CA avg.</div>
+      <div class="tag-row"><span class="tag c">Networking</span><span class="tag c">Infrastructure</span><span class="tag c">Vendor Neutral</span></div>
+    </div>
+    <div class="panel cert-card">
+      <div class="cert-logo">🔵</div>
+      <div class="cert-name">Google IT Support Certificate</div>
+      <div class="cert-provider">Google / Coursera</div>
+      <div class="cert-desc">Beginner-friendly professional certificate from Google covering IT fundamentals, networking, OS, system administration, and security. Fully online, self-paced. Directly maps to CompTIA A+ exam objectives. Highly accessible for 9th–10th grade students.</div>
+      <div class="cert-value">💰 IT Support roles | Resume booster</div>
+      <div class="tag-row"><span class="tag g">Google</span><span class="tag g">Beginner Friendly</span><span class="tag g">Self-Paced</span></div>
+    </div>
+    <div class="panel cert-card">
+      <div class="cert-logo">☁️</div>
+      <div class="cert-name">AWS Cloud Practitioner</div>
+      <div class="cert-provider">Amazon Web Services</div>
+      <div class="cert-desc">Entry-level cloud certification validating foundational knowledge of AWS services, cloud concepts, security, pricing, and architecture. First step toward Solutions Architect and cloud engineering careers. Extremely high ROI in California tech market.</div>
+      <div class="cert-value">💰 Cloud roles | $110K–$175K CA avg.</div>
+      <div class="tag-row"><span class="tag o">Cloud</span><span class="tag o">AWS</span><span class="tag o">High Demand</span></div>
+    </div>
+    <div class="panel cert-card">
+      <div class="cert-logo">🏆</div>
+      <div class="cert-name">CyberPatriot / AFA Cert</div>
+      <div class="cert-provider">Air Force Association</div>
+      <div class="cert-desc">National youth cybersecurity competition hosted by the Air Force Association. Students harden Windows/Linux systems against simulated attacks in timed rounds. Top performers are recruited by military, government, and private sector. Builds elite cyber defense skills.</div>
+      <div class="cert-value">🏅 Competitions + Scholarships available</div>
+      <div class="tag-row"><span class="tag r">Competition</span><span class="tag r">Cyber Defense</span><span class="tag r">Scholarship</span></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     CAREER PATHS
+══════════════════════════════════════════ -->
+<section id="careers">
+<div class="wrapper">
+  <div class="sec-header">
+    <div class="sec-id">MOD-04</div>
+    <div class="sec-line cyan"></div>
+    <div>
+      <div class="sec-title c"><span>CS CAREER</span> PATHS</div>
+      <div class="sec-subtitle">// 8 Pathways // Aligned to NHS Coursework</div>
+    </div>
+  </div>
+  <div class="paths-grid">
+    <div class="panel path-card">
+      <div class="panel-head"><span class="icon">🔐</span><span class="ptitle">Cybersecurity</span><span class="pbadge ap" style="color:var(--red);border-color:var(--red)">🔥 HOT</span></div>
+      <div class="path-body">
+        <p class="path-desc">Protect networks, systems, and data from cyber threats. Roles span SOC analyst, penetration tester, incident responder, threat hunter, security architect, and CISO. Massive demand driven by escalating cyberattacks across every industry sector.</p>
+        <div class="pay-bar"><span class="pay-label">CA Avg</span><div class="pay-track"><div class="pay-fill" style="width:80%"></div></div><span class="pay-val">$110–150K</span></div>
+        <div class="pay-bar"><span class="pay-label">Bay Area</span><div class="pay-track"><div class="pay-fill" style="width:95%"></div></div><span class="pay-val">$150–220K</span></div>
+        <div class="path-outlook"><div class="outlook-dot high"></div><span>32% growth projected (BLS) | 3.5M global job gap</span></div>
+        <div class="tag-row"><span class="tag r">AP CyberSec</span><span class="tag r">Security+</span></div>
+      </div>
+    </div>
+    <div class="panel path-card">
+      <div class="panel-head"><span class="icon">💻</span><span class="ptitle">Software Engineering</span></div>
+      <div class="path-body">
+        <p class="path-desc">Design, build, and maintain software systems from mobile apps to enterprise platforms. Backend, frontend, full-stack, embedded, and DevOps roles. The most abundant CS job category. Java, Python, JavaScript, and cloud skills are the core toolkit.</p>
+        <div class="pay-bar"><span class="pay-label">CA Avg</span><div class="pay-track"><div class="pay-fill" style="width:82%"></div></div><span class="pay-val">$115–160K</span></div>
+        <div class="pay-bar"><span class="pay-label">Bay Area</span><div class="pay-track"><div class="pay-fill" style="width:98%"></div></div><span class="pay-val">$160–250K+</span></div>
+        <div class="path-outlook"><div class="outlook-dot high"></div><span>25% growth projected | FAANG + startups hiring</span></div>
+        <div class="tag-row"><span class="tag p">AP CS A</span><span class="tag g">Python</span><span class="tag c">Web Design</span></div>
+      </div>
+    </div>
+    <div class="panel path-card">
+      <div class="panel-head"><span class="icon">🌐</span><span class="ptitle">Network Engineering</span></div>
+      <div class="path-body">
+        <p class="path-desc">Design, deploy, and manage the physical and virtual networks that power the internet and enterprise communications. Network engineers configure routers, switches, firewalls, and cloud-based SDN systems.</p>
+        <div class="pay-bar"><span class="pay-label">CA Avg</span><div class="pay-track"><div class="pay-fill" style="width:68%"></div></div><span class="pay-val">$90–130K</span></div>
+        <div class="pay-bar"><span class="pay-label">Bay Area</span><div class="pay-track"><div class="pay-fill" style="width:82%"></div></div><span class="pay-val">$130–185K</span></div>
+        <div class="path-outlook"><div class="outlook-dot med"></div><span>Steady demand | CCNA / Net+ valued</span></div>
+        <div class="tag-row"><span class="tag c">Network+</span><span class="tag c">AP CSP</span></div>
+      </div>
+    </div>
+    <div class="panel path-card">
+      <div class="panel-head"><span class="icon">🤖</span><span class="ptitle">AI / Machine Learning</span><span class="pbadge ap" style="color:var(--red);border-color:var(--red)">🔥 HOT</span></div>
+      <div class="path-body">
+        <p class="path-desc">Build intelligent systems: recommendation engines, image recognition, natural language processing, autonomous vehicles, and generative AI. Python and data science skills are the entry point. One of the fastest-growing and highest-paying fields in tech.</p>
+        <div class="pay-bar"><span class="pay-label">CA Avg</span><div class="pay-track"><div class="pay-fill" style="width:88%"></div></div><span class="pay-val">$130–185K</span></div>
+        <div class="pay-bar"><span class="pay-label">Bay Area</span><div class="pay-track"><div class="pay-fill" style="width:100%"></div></div><span class="pay-val">$180–300K+</span></div>
+        <div class="path-outlook"><div class="outlook-dot high"></div><span>40%+ growth | Google, OpenAI, Meta, NVIDIA</span></div>
+        <div class="tag-row"><span class="tag g">Python</span><span class="tag p">AP CS A</span><span class="tag o">Data Sci</span></div>
+      </div>
+    </div>
+    <div class="panel path-card">
+      <div class="panel-head"><span class="icon">☁️</span><span class="ptitle">Cloud Architecture</span></div>
+      <div class="path-body">
+        <p class="path-desc">Design and manage cloud infrastructure on AWS, Azure, and Google Cloud. Cloud architects plan migrations, cost optimization, security posture, and resilient system design. AWS Solutions Architect earns among the highest salaries in IT.</p>
+        <div class="pay-bar"><span class="pay-label">CA Avg</span><div class="pay-track"><div class="pay-fill" style="width:84%"></div></div><span class="pay-val">$120–170K</span></div>
+        <div class="pay-bar"><span class="pay-label">Bay Area</span><div class="pay-track"><div class="pay-fill" style="width:96%"></div></div><span class="pay-val">$160–240K</span></div>
+        <div class="path-outlook"><div class="outlook-dot high"></div><span>28% growth | Remote-friendly</span></div>
+        <div class="tag-row"><span class="tag o">AWS Cert</span><span class="tag c">Linux</span></div>
+      </div>
+    </div>
+    <div class="panel path-card">
+      <div class="panel-head"><span class="icon">📊</span><span class="ptitle">Data Science &amp; Analytics</span></div>
+      <div class="path-body">
+        <p class="path-desc">Extract meaning from massive datasets to drive business decisions. Data scientists use Python, SQL, and machine learning to build models, dashboards, and predictive tools. Critical role in healthcare, finance, government, and tech.</p>
+        <div class="pay-bar"><span class="pay-label">CA Avg</span><div class="pay-track"><div class="pay-fill" style="width:78%"></div></div><span class="pay-val">$110–155K</span></div>
+        <div class="pay-bar"><span class="pay-label">Bay Area</span><div class="pay-track"><div class="pay-fill" style="width:90%"></div></div><span class="pay-val">$150–225K</span></div>
+        <div class="path-outlook"><div class="outlook-dot high"></div><span>35% growth | Crossover to all industries</span></div>
+        <div class="tag-row"><span class="tag g">Python</span><span class="tag p">AP CS A</span><span class="tag o">Analytics</span></div>
+      </div>
+    </div>
+    <div class="panel path-card">
+      <div class="panel-head"><span class="icon">🎨</span><span class="ptitle">UX/UI Design &amp; Front-End</span></div>
+      <div class="path-body">
+        <p class="path-desc">Design digital experiences that delight users. UX designers conduct research, wireframe interfaces, and prototype interactions. Front-end engineers implement designs in HTML, CSS, and JavaScript frameworks. High demand with strong creative-technical blend.</p>
+        <div class="pay-bar"><span class="pay-label">CA Avg</span><div class="pay-track"><div class="pay-fill" style="width:62%"></div></div><span class="pay-val">$85–130K</span></div>
+        <div class="pay-bar"><span class="pay-label">Bay Area</span><div class="pay-track"><div class="pay-fill" style="width:78%"></div></div><span class="pay-val">$115–175K</span></div>
+        <div class="path-outlook"><div class="outlook-dot med"></div><span>Steady demand | Freelance-friendly</span></div>
+        <div class="tag-row"><span class="tag c">Web Design I&amp;II</span><span class="tag c">Figma</span><span class="tag g">JS</span></div>
+      </div>
+    </div>
+    <div class="panel path-card">
+      <div class="panel-head"><span class="icon">🏛️</span><span class="ptitle">IT / Gov / Defense / Military</span></div>
+      <div class="path-body">
+        <p class="path-desc">Government agencies (NSA, CISA, DHS, DoD), military branches, and defense contractors are among the largest employers of cybersecurity and IT professionals. Strong job security, clearance benefits, and public-service career paths. CyberPatriot and CompTIA certs are entry credentials.</p>
+        <div class="pay-bar"><span class="pay-label">CA Avg</span><div class="pay-track"><div class="pay-fill" style="width:65%"></div></div><span class="pay-val">$80–130K</span></div>
+        <div class="pay-bar"><span class="pay-label">Bay Area</span><div class="pay-track"><div class="pay-fill" style="width:75%"></div></div><span class="pay-val">$110–170K</span></div>
+        <div class="path-outlook"><div class="outlook-dot high"></div><span>High stability | Security clearance premium</span></div>
+        <div class="tag-row"><span class="tag r">Sec+</span><span class="tag r">CyberPatriot</span><span class="tag r">Clearance Path</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     COLLEGE PREP
+══════════════════════════════════════════ -->
+<section id="college">
+<div class="wrapper">
+  <div class="sec-header">
+    <div class="sec-id">MOD-06</div>
+    <div class="sec-line cyan"></div>
+    <div>
+      <div class="sec-title c"><span>COLLEGE</span> PREPARATION</div>
+      <div class="sec-subtitle">// AP Credits · UC/CSU · CTE Pathways · Scholarships</div>
+    </div>
+  </div>
+  <div class="prep-two-col">
+    <div>
+      <p style="font-size:13px;color:var(--txt);margin-bottom:16px;line-height:1.7">The NHS CS Pathway is engineered to maximize college admission strength and minimize college tuition costs. Students graduate with college-level credentials, an impressive tech portfolio, and a resume that stands out in UC, CSU, CC, and private university applications.</p>
+      <ul class="prep-list">
+        <li><span>AP Exam College Credit:</span> Score 3+ on AP CS A, AP CSP, or AP CyberSec to earn credit at UC, CSU, and most private universities — saving thousands in tuition.</li>
+        <li><span>UC a–g Requirements:</span> All CS pathway courses are UC/CSU a–g approved. Electives count toward college admission requirements.</li>
+        <li><span>CTE Pathway Completion:</span> Complete the pathway sequence to earn a CTE Certificate of Completion — recognized by California Community Colleges for advanced placement.</li>
+        <li><span>Dual Enrollment:</span> Partner with CSULB and ELAC to offer select dual-enrollment options where students earn both high school and college credit simultaneously.</li>
+        <li><span>Portfolio Development:</span> Capstone and project-based courses build a GitHub portfolio and personal website for college applications and scholarships.</li>
+        <li><span>Scholarships:</span> CyberPatriot, CompTIA Foundation, AFA, and STEM-focused scholarships available to pathway students. Counselors assist with applications.</li>
+        <li><span>SAT/ACT Prep:</span> The logical reasoning, math, and analytical skills built in CS courses directly support strong SAT/ACT performance.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="panel" style="padding:20px;margin-bottom:16px">
+        <div class="panel-head" style="margin:-20px -20px 16px;border-radius:0">
+          <span class="icon">🎓</span><span class="ptitle">Target Schools — CS Pathway Alumni</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div class="vpc-feat" style="padding:10px"><div class="vpc-feat-title" style="font-size:10px">UC System</div><div style="font-size:11px;color:var(--txt)">UC Berkeley, UCLA, UCI, UCSD, UCR, UCSB, UC Davis</div></div>
+          <div class="vpc-feat" style="padding:10px"><div class="vpc-feat-title" style="font-size:10px">CSU System</div><div style="font-size:11px;color:var(--txt)">CSULB, CSULA, Cal Poly Pomona, CSUF</div></div>
+          <div class="vpc-feat" style="padding:10px"><div class="vpc-feat-title" style="font-size:10px">Community College</div><div style="font-size:11px;color:var(--txt)">Cerritos, ELAC, Rio Hondo, Fullerton</div></div>
+          <div class="vpc-feat" style="padding:10px"><div class="vpc-feat-title" style="font-size:10px">Private Universities</div><div style="font-size:11px;color:var(--txt)">USC, Stanford, LMU, USD</div></div>
+        </div>
+      </div>
+      <div class="terminal" style="font-size:11px">
+        <div class="terminal-bar"><div class="t-dot r"></div><div class="t-dot y"></div><div class="t-dot g"></div><span class="terminal-title">college_planner.sh</span></div>
+        <div class="t-line"><span class="ok">[9th]  </span>Intro to CS in JavaScript <span class="dim">[ UC/CSU "D" Lab Science ]</span></div>
+        <div class="t-line"><span class="ok">[10th] </span>AP CS Principles <span class="dim">[ UC/CSU "D" Lab Science | AP Exam ]</span></div>
+        <div class="t-line"><span class="ok">[11th] </span>AP CS A — Java <span class="dim">[ UC/CSU "C" Mathematics | AP Exam ]</span></div>
+        <div class="t-line"><span class="ok">[12th] </span>AP CyberSecurity <span class="dim">[ UC/CSU "D" Lab Science | AP Exam ]</span></div>
+        <div class="t-line dim">──────────────────────────────────</div>
+        <div class="t-line"><span class="warn">[RESULT] </span>3–6 AP college credits earned</div>
+        <div class="t-line"><span class="warn">[RESULT] </span>2–3 industry certs on resume</div>
+        <div class="t-line"><span class="warn">[RESULT] </span>GitHub portfolio + personal site</div>
+        <div class="t-line"><span class="warn">[RESULT] </span>CTE completion certificate</div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     STUDENT PROJECTS
+══════════════════════════════════════════ -->
+<section id="projects" style="background:rgba(153,0,255,0.02)">
+<div class="wrapper">
+  <div class="sec-header">
+    <div class="sec-id">MOD-07</div>
+    <div class="sec-line" style="background:var(--purple)"></div>
+    <div>
+      <div class="sec-title"><span style="color:var(--purple)">STUDENT</span> PROJECTS</div>
+      <div class="sec-subtitle">// Real Code // Real Impact // Portfolio-Ready</div>
+    </div>
+  </div>
+  <div class="projects-grid">
+    <div class="panel project-card">
+      <div class="panel-head"><span class="icon">🛡️</span><span class="ptitle">NHS Cyber Defense Dashboard</span></div>
+      <div class="project-body">
+        <p class="project-desc">Students built a live network monitoring dashboard using Splunk and Python to visualize traffic anomalies on the school network. Alerts configured for suspicious login attempts. Presented to IT department for potential real-world deployment.</p>
+        <div class="project-stack">Stack: Python · Splunk · HTML/CSS · REST API</div>
+      </div>
+      <div class="project-meta"><span>AP CyberSecurity</span><span class="tag r">Security</span></div>
+    </div>
+    <div class="panel project-card">
+      <div class="panel-head"><span class="icon">♻️</span><span class="ptitle">E-Waste Tracker App</span></div>
+      <div class="project-body">
+        <p class="project-desc">Web application that helps Norwalk residents locate e-waste drop-off sites, schedule pickups, and track their environmental impact. Built with JavaScript, Google Maps API, and a Firebase backend. 200+ community users in first month.</p>
+        <div class="project-stack">Stack: JavaScript · Firebase · Google Maps API · HTML/CSS</div>
+      </div>
+      <div class="project-meta"><span>Web Design II + CS Principles</span><span class="tag g">Civic Tech</span></div>
+    </div>
+    <div class="panel project-card">
+      <div class="panel-head"><span class="icon">🤖</span><span class="ptitle">Campus Safety AI Bot</span></div>
+      <div class="project-body">
+        <p class="project-desc">Python-based chatbot trained on NHS campus policies and emergency procedures. Students integrated it with the school website to answer student queries about safety protocols. Uses NLP and a fine-tuned language model.</p>
+        <div class="project-stack">Stack: Python · OpenAI API · Flask · JavaScript</div>
+      </div>
+      <div class="project-meta"><span>AP CS A + Python</span><span class="tag p">AI/ML</span></div>
+    </div>
+    <div class="panel project-card">
+      <div class="panel-head"><span class="icon">📊</span><span class="ptitle">Norwalk Economic Dashboard</span></div>
+      <div class="project-body">
+        <p class="project-desc">Data visualization project analyzing Norwalk employment, housing, and education data from public datasets. Interactive charts built in Python (Plotly) and deployed as a web app. Submitted to local city council as a civic data resource.</p>
+        <div class="project-stack">Stack: Python · Pandas · Plotly · Flask · AWS</div>
+      </div>
+      <div class="project-meta"><span>AP CS Principles + Python</span><span class="tag o">Data Viz</span></div>
+    </div>
+    <div class="panel project-card">
+      <div class="panel-head"><span class="icon">🔐</span><span class="ptitle">Password Strength Analyzer</span></div>
+      <div class="project-body">
+        <p class="project-desc">Open-source tool that analyzes password strength using entropy calculation, dictionary attack simulation, and NIST guidelines. JavaScript frontend with Python backend API. Published on GitHub and shared with CyberPatriot community.</p>
+        <div class="project-stack">Stack: JavaScript · Python · Flask · REST API</div>
+      </div>
+      <div class="project-meta"><span>AP CyberSecurity</span><span class="tag r">Open Source</span></div>
+    </div>
+    <div class="panel project-card">
+      <div class="panel-head"><span class="icon">🌐</span><span class="ptitle">NHS CS Pathway Website</span></div>
+      <div class="project-body">
+        <p class="project-desc">Students in Web Design II collaboratively designed and built the official NHS CS Pathway public website — this page and its full site — as a capstone project. The project involved UI/UX research, Figma mockups, and production deployment.</p>
+        <div class="project-stack">Stack: HTML5 · CSS3 · JavaScript · GitHub Pages</div>
+      </div>
+      <div class="project-meta"><span>Web Design II</span><span class="tag c">Deployed</span></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     INTERNSHIPS + PHILANTHROPY
+══════════════════════════════════════════ -->
+<section id="internships">
+<div class="wrapper">
+  <div class="sec-header">
+    <div class="sec-id">MOD-08</div>
+    <div class="sec-line orange"></div>
+    <div>
+      <div class="sec-title o"><span>INTERNSHIPS</span> &amp; PHILANTHROPY</div>
+      <div class="sec-subtitle">// Real World Experience // Community Impact</div>
+    </div>
+  </div>
+  <div class="two-panel">
+    <div>
+      <div style="font-family:var(--font-head);font-size:11px;color:var(--orange);letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)">// Student Internships</div>
+      <ul class="inner-list">
+        <li><strong>NLMUSD IT Department:</strong> Students shadow and assist district IT staff on network administration, helpdesk support, and cybersecurity monitoring. Real tickets, real systems.</li>
+        <li><strong>Tech Company Internships:</strong> Pathway alumni and current juniors/seniors apply to internships at partner companies including Amazon, Google, Cisco, and local tech startups through the pathway's referral network.</li>
+        <li><strong>City of Norwalk:</strong> Civic tech internship working with city government on data systems, digital services, and IT infrastructure for the city's GIS and public-facing web services.</li>
+        <li><strong>Northrop Grumman STEM Explore:</strong> Defense contractor internship program for seniors interested in aerospace, defense tech, and cybersecurity. Security clearance awareness included.</li>
+        <li><strong>Summer Bridge Programs:</strong> Students apply to Google CS First, Microsoft DigiGirlz, and Facebook/Meta's immersive summer programs directly from teacher recommendations.</li>
+        <li><strong>VPC Lab Apprenticeship:</strong> Advanced students can serve as junior lab administrators, maintaining the Virelion VPC environment and mentoring newer students — real sysadmin experience.</li>
+      </ul>
+    </div>
+    <div id="philanthropy">
+      <div style="font-family:var(--font-head);font-size:11px;color:var(--green);letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)">// Student Philanthropy &amp; Community Impact</div>
+      <ul class="inner-list">
+        <li><strong>NHS Tech Clinic:</strong> Students provide free device repair, virus removal, and tech support to Norwalk senior citizens and low-income families at community events and the school library.</li>
+        <li><strong>Code for Kids Program:</strong> HS students teach introductory coding workshops to Norwalk elementary and middle school students using Scratch, code.org, and unplugged activities.</li>
+        <li><strong>Digital Literacy Workshops:</strong> Monthly community workshops on cybersecurity awareness, safe social media use, phishing prevention, and password hygiene — open to all residents.</li>
+        <li><strong>Open Source Contributions:</strong> Students contribute code, bug reports, and documentation to real open-source projects on GitHub, giving back to the global developer community.</li>
+        <li><strong>E-Waste Drive:</strong> Biannual electronics collection drive, refurbishing working devices for donation to local families and schools. Students handle data wiping and OS re-imaging.</li>
+        <li><strong>Veterans Technology Assistance:</strong> Students partner with local VFW and Legion posts to provide free tech support and cybersecurity training to veterans.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     CAREER OUTLOOK TABLE
+══════════════════════════════════════════ -->
+<section id="outlook" style="background:rgba(255,215,0,0.02)">
+<div class="wrapper">
+  <div class="sec-header">
+    <div class="sec-id">MOD-09</div>
+    <div class="sec-line" style="background:var(--gold)"></div>
+    <div>
+      <div class="sec-title"><span style="color:var(--gold)">CAREER OUTLOOK</span> — CALIFORNIA</div>
+      <div class="sec-subtitle">// Salary Ranges · Bay Area Premium · BLS Growth Projections</div>
+    </div>
+  </div>
+  <div class="callout orange">
+    Salary data sourced from BLS Occupational Outlook Handbook, LinkedIn Salary Insights, and Glassdoor (2024). Bay Area (San Francisco Metro, South Bay, East Bay) commands a <strong style="color:var(--orange)">30–60% premium over California state average</strong> due to tech industry concentration. All figures represent individual contributor (IC) roles, not management.
+  </div>
+  <div class="outlook-table-wrap">
+    <table class="outlook-table">
+      <thead>
+        <tr>
+          <th>Career Role</th><th>Entry (CA)</th><th>Mid (CA Avg)</th><th>Senior (CA)</th>
+          <th>Bay Area Avg</th><th>Bay Area Senior</th><th>10-Yr Growth</th><th>Demand</th><th>NHS Course Link</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="role">Cybersecurity Analyst</td><td>$70–85K</td><td class="pay-ca">$110–140K</td><td>$150–180K</td><td class="pay-bay">$145–190K</td><td class="pay-bay">$200–260K</td><td><span class="growth-badge gb-high">+32%</span></td><td class="demand-high">⬆ Critical</td><td>AP CyberSec</td></tr>
+        <tr><td class="role">Penetration Tester</td><td>$80–100K</td><td class="pay-ca">$120–155K</td><td>$160–200K</td><td class="pay-bay">$160–210K</td><td class="pay-bay">$220–300K</td><td><span class="growth-badge gb-high">+35%</span></td><td class="demand-high">⬆ Critical</td><td>AP CyberSec</td></tr>
+        <tr><td class="role">Software Engineer</td><td>$85–105K</td><td class="pay-ca">$130–165K</td><td>$170–220K</td><td class="pay-bay">$170–240K</td><td class="pay-bay">$240–350K+</td><td><span class="growth-badge gb-high">+25%</span></td><td class="demand-high">⬆ Very High</td><td>AP CS A, Python</td></tr>
+        <tr><td class="role">Full-Stack Developer</td><td>$75–95K</td><td class="pay-ca">$115–150K</td><td>$155–200K</td><td class="pay-bay">$155–210K</td><td class="pay-bay">$210–280K</td><td><span class="growth-badge gb-high">+23%</span></td><td class="demand-high">⬆ Very High</td><td>Web Design, JS, Python</td></tr>
+        <tr><td class="role">ML / AI Engineer</td><td>$100–120K</td><td class="pay-ca">$145–185K</td><td>$200–260K</td><td class="pay-bay">$190–280K</td><td class="pay-bay">$300–450K+</td><td><span class="growth-badge gb-high">+40%</span></td><td class="demand-high">⬆ Critical</td><td>Python, AP CS A</td></tr>
+        <tr><td class="role">Cloud Engineer</td><td>$85–105K</td><td class="pay-ca">$125–165K</td><td>$170–210K</td><td class="pay-bay">$160–220K</td><td class="pay-bay">$230–300K</td><td><span class="growth-badge gb-high">+28%</span></td><td class="demand-high">⬆ Very High</td><td>AWS Cert</td></tr>
+        <tr><td class="role">Network Engineer</td><td>$65–80K</td><td class="pay-ca">$95–130K</td><td>$135–170K</td><td class="pay-bay">$125–175K</td><td class="pay-bay">$180–230K</td><td><span class="growth-badge gb-med">+15%</span></td><td class="demand-med">→ Steady</td><td>Network+</td></tr>
+        <tr><td class="role">Data Scientist</td><td>$90–110K</td><td class="pay-ca">$130–170K</td><td>$180–230K</td><td class="pay-bay">$165–230K</td><td class="pay-bay">$240–320K</td><td><span class="growth-badge gb-high">+35%</span></td><td class="demand-high">⬆ Very High</td><td>Python, AP CSP</td></tr>
+        <tr><td class="role">UX/UI Designer</td><td>$60–75K</td><td class="pay-ca">$90–125K</td><td>$130–170K</td><td class="pay-bay">$115–165K</td><td class="pay-bay">$170–220K</td><td><span class="growth-badge gb-med">+16%</span></td><td class="demand-med">→ Steady</td><td>Web Design I &amp; II</td></tr>
+        <tr><td class="role">IT Support / Sysadmin</td><td>$45–60K</td><td class="pay-ca">$70–95K</td><td>$100–135K</td><td class="pay-bay">$90–130K</td><td class="pay-bay">$135–180K</td><td><span class="growth-badge gb-med">+8%</span></td><td class="demand-med">→ Moderate</td><td>CompTIA A+, Net+</td></tr>
+        <tr><td class="role">DevOps / SRE Engineer</td><td>$90–115K</td><td class="pay-ca">$135–175K</td><td>$185–230K</td><td class="pay-bay">$170–245K</td><td class="pay-bay">$250–340K</td><td><span class="growth-badge gb-high">+22%</span></td><td class="demand-high">⬆ High</td><td>Linux, Cloud</td></tr>
+        <tr><td class="role">Federal Cyber / DoD</td><td>$70–90K</td><td class="pay-ca">$100–140K</td><td>$140–185K</td><td class="pay-bay">$120–170K</td><td class="pay-bay">$175–240K</td><td><span class="growth-badge gb-high">+28%</span></td><td class="demand-high">⬆ Critical</td><td>Sec+, CyberPatriot</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div style="margin-top:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">
+    <div class="vpc-stat"><span class="vs-num" style="font-size:15px">3.5M</span><span class="vs-lbl">Global Unfilled Cyber Jobs (2024)</span></div>
+    <div class="vpc-stat"><span class="vs-num" style="font-size:15px">$146K</span><span class="vs-lbl">CA Median SWE Salary</span></div>
+    <div class="vpc-stat"><span class="vs-num" style="font-size:15px">$185K</span><span class="vs-lbl">Bay Area Median SWE</span></div>
+    <div class="vpc-stat"><span class="vs-num" style="font-size:15px">+32%</span><span class="vs-lbl">Cybersecurity 10-Yr Growth</span></div>
+    <div class="vpc-stat"><span class="vs-num" style="font-size:15px">#1</span><span class="vs-lbl">CS: Fastest-Growing Degree by ROI</span></div>
+    <div class="vpc-stat"><span class="vs-num" style="font-size:15px">0%</span><span class="vs-lbl">Unemployment in Cybersecurity</span></div>
+  </div>
+</div>
+</section>
+
+<!-- FOOTER — VPC Lab link removed -->
+<footer>
+  <div>
+    <div class="f-logo">NHS // CS PATHWAY</div>
+    <div style="margin-top:4px;color:var(--txt2)">Norwalk High School · Norwalk, CA · <span style="color:var(--cyan)">Norwalk-La Mirada Unified School District (NLMUSD)</span> · <span style="color:var(--green)">Pathway Status: ACTIVE</span></div>
+  </div>
+  <div class="f-links">
+    <a href="#courses">Courses</a>
+    <a href="#certs">Certifications</a>
+    <a href="#outlook">Career Outlook</a>
+  </div>
+  <div style="text-align:right">
+    <div style="color:var(--txt2)">Built by NHS CS Students · Web Design II</div>
+    <div style="color:var(--green);margin-top:2px">Virelion VPC Infrastructure</div>
+  </div>
+</footer>
+
+<script>
+  // Clock
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('clock').textContent =
+      now.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'2-digit',year:'numeric'}) + ' ' +
+      now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}) + ' PST';
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+  // Intersection observer for panel fade-in
+  const panels = document.querySelectorAll('.panel, .vpc-feat, .skill-cluster, .partner-card, .vpc-stat');
+  panels.forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(12px)';
+    el.style.transition = 'opacity .4s ease, transform .4s ease';
+  });
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08 });
+  panels.forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
